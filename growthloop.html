@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthLoop · HubSpot para PyMEs que quieren vender más</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #00E5A0;
+  --green-dim: #00c488;
+  --black: #0a0a0a;
+  --off-black: #111111;
+  --card-bg: #161616;
+  --border: rgba(255,255,255,0.07);
+  --text: #e8e8e8;
+  --muted: #888;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+.blob {
+  position: fixed;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,229,160,0.07) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  top: -100px; right: -100px;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(10,10,10,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.nav-logo span { color: var(--green); }
+
+.nav-cta {
+  background: var(--green);
+  color: var(--black);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 22px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+section { position: relative; z-index: 1; }
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 0 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 4px;
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: fadeUp 0.8s forwards 0.1s;
+}
+
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(52px, 7vw, 96px);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -2px;
+  color: #fff;
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 0.9s forwards 0.2s;
+}
+
+.hero h1 em { font-style: normal; color: var(--green); }
+
+.hero-sub {
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--muted);
+  max-width: 600px;
+  line-height: 1.6;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.9s forwards 0.35s;
+}
+.hero-sub strong { color: var(--text); font-weight: 500; }
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  opacity: 0;
+  animation: fadeUp 0.9s forwards 0.5s;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: var(--black);
+  font-weight: 600;
+  font-size: 16px;
+  padding: 16px 32px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s;
+  display: inline-block;
+}
+.btn-primary:hover { background: var(--green-dim); transform: translateY(-1px); }
+
+.btn-ghost {
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s;
+}
+.btn-ghost:hover { color: var(--text); }
+
+.hero-line {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  opacity: 0.3;
+}
+
+/* STAT HOOK */
+.stat-hook {
+  padding: 0;
+  background: var(--off-black);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.stat-hook-inner {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: stretch;
+}
+
+.stat-hook-divider {
+  background: var(--border);
+  width: 1px;
+}
+
+.stat-block {
+  padding: 56px 64px;
+}
+
+.stat-block.danger {
+  position: relative;
+}
+
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 80px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ff4444;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.stat-num.good { color: var(--green); }
+
+.stat-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.stat-desc {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 380px;
+  line-height: 1.65;
+}
+
+.stat-source {
+  font-size: 11px;
+  color: rgba(255,255,255,0.2);
+  margin-top: 16px;
+  letter-spacing: 0.5px;
+}
+
+/* STRIP */
+.strip {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--black);
+}
+
+.strip-inner {
+  display: flex;
+  gap: 48px;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.strip-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.strip-item .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+/* LABELS & TITLES */
+.label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  font-weight: 500;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin-bottom: 24px;
+}
+
+.section-sub {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 600px;
+  font-weight: 300;
+  margin-bottom: 72px;
+  line-height: 1.7;
+}
+.section-sub strong { color: var(--text); font-weight: 500; }
+
+/* WHAT / PILLARS */
+.what { padding: 120px 0; }
+
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.pillar {
+  background: var(--card-bg);
+  padding: 48px 36px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.pillar:hover { border-color: rgba(0,229,160,0.3); }
+
+.pillar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--green);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  transform-origin: left;
+}
+.pillar:hover::after { transform: scaleX(1); }
+
+.pillar-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 80px;
+  font-weight: 800;
+  color: rgba(0,229,160,0.08);
+  line-height: 1;
+  position: absolute;
+  top: 24px; right: 24px;
+}
+
+.pillar-icon { font-size: 28px; margin-bottom: 20px; }
+
+.pillar h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.pillar p { font-size: 15px; color: var(--muted); line-height: 1.65; }
+
+/* WHY */
+.why { padding: 120px 0; background: var(--off-black); }
+
+.why-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.why-left .section-sub { margin-bottom: 0; }
+
+.why-items { display: flex; flex-direction: column; }
+
+.why-item {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.why-item:last-child { border-bottom: none; }
+
+.why-icon {
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  background: rgba(0,229,160,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.why-item h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.why-item p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* METHODOLOGY */
+.methodology { padding: 120px 0; }
+
+.methods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+
+.method-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 40px 36px;
+  transition: border-color 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.method-card:hover { border-color: rgba(0,229,160,0.3); }
+
+.method-tag {
+  display: inline-block;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--green);
+  border: 1px solid rgba(0,229,160,0.3);
+  padding: 4px 12px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+
+.method-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.method-card p { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+.method-bg-text {
+  position: absolute;
+  bottom: -10px; right: 16px;
+  font-family: 'Syne', sans-serif;
+  font-size: 72px;
+  font-weight: 800;
+  color: rgba(0,229,160,0.04);
+  pointer-events: none;
+  letter-spacing: -2px;
+}
+
+/* HOW */
+.how { padding: 120px 0; background: var(--off-black); }
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.flow::before {
+  content: '';
+  position: absolute;
+  left: 23px;
+  top: 48px; bottom: 48px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--green), transparent);
+  opacity: 0.4;
+}
+
+.flow-step {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  padding: 28px 0;
+}
+
+.flow-num {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--off-black);
+  position: relative;
+  z-index: 1;
+}
+
+.flow-step h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+  margin-top: 10px;
+}
+
+.flow-step p { font-size: 15px; color: var(--muted); }
+
+.flow-tag {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* CASES */
+.cases { padding: 120px 0; }
+
+.cases-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.case-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 48px 40px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.case-card:hover { border-color: rgba(0,229,160,0.25); }
+
+.case-tag {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--green);
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.case-company {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.case-industry {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+
+.case-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.case-metric-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--green);
+  display: block;
+  line-height: 1;
+}
+
+.case-metric-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  display: block;
+  line-height: 1.4;
+}
+
+.case-quote {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.7;
+  border-left: 2px solid rgba(0,229,160,0.3);
+  padding-left: 20px;
+  font-style: italic;
+}
+
+.case-quote strong { color: var(--text); font-style: normal; }
+
+.case-bg {
+  position: absolute;
+  bottom: -16px; right: 20px;
+  font-family: 'Syne', sans-serif;
+  font-size: 100px;
+  font-weight: 800;
+  color: rgba(0,229,160,0.03);
+  pointer-events: none;
+}
+
+/* TEAM */
+.team { padding: 120px 0; background: var(--off-black); }
+
+.team-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.team-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 48px 40px;
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  transition: border-color 0.3s;
+}
+.team-card:hover { border-color: rgba(0,229,160,0.2); }
+
+.team-photo {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid rgba(0,229,160,0.3);
+}
+
+.team-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.team-role {
+  font-size: 13px;
+  color: var(--green);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+.team-bio {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.team-certs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.team-cert {
+  font-size: 11px;
+  color: var(--green);
+  border: 1px solid rgba(0,229,160,0.25);
+  padding: 3px 10px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+
+/* PRICING */
+.pricing { padding: 120px 0; }
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  gap: 2px;
+  align-items: start;
+}
+
+.price-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 40px 32px;
+  position: relative;
+  transition: border-color 0.3s;
+}
+.price-card:hover { border-color: rgba(0,229,160,0.25); }
+
+.price-card.featured {
+  border-color: var(--green);
+  background: rgba(0,229,160,0.03);
+  transform: translateY(-8px);
+  box-shadow: 0 0 60px rgba(0,229,160,0.08);
+}
+
+.price-badge {
+  position: absolute;
+  top: -12px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--green);
+  color: var(--black);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.price-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.price-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.price-amount span {
+  font-size: 20px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.price-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.price-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+.price-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.price-features li::before {
+  content: '→';
+  color: var(--green);
+  flex-shrink: 0;
+  font-size: 13px;
+  margin-top: 1px;
+}
+
+.scale-note {
+  background: rgba(0,229,160,0.04);
+  border: 1px solid rgba(0,229,160,0.15);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-top: 40px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.scale-note strong { color: var(--green); }
+
+/* CTA */
+.cta-section {
+  padding: 160px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-section::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 800px; height: 400px;
+  background: radial-gradient(ellipse, rgba(0,229,160,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cta-section h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+}
+
+.cta-section h2 em { font-style: normal; color: var(--green); }
+
+.cta-section p {
+  font-size: 18px;
+  color: var(--muted);
+  margin-bottom: 48px;
+  font-weight: 300;
+}
+
+.cta-disclaimer {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* FOOTER */
+footer {
+  padding: 40px 0;
+  border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  color: #fff;
+}
+.footer-logo span { color: var(--green); }
+
+footer p { font-size: 13px; color: var(--muted); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  nav { padding: 16px 24px; }
+  .container, .hero-inner { padding: 0 24px; }
+  .hero h1 { letter-spacing: -1px; }
+  .hero-actions { flex-direction: column; align-items: flex-start; }
+  .pillars, .methods-grid, .cases-grid, .team-grid, .pricing-grid { grid-template-columns: 1fr; }
+  .price-card.featured { transform: none; }
+  .stat-hook-inner { grid-template-columns: 1fr; }
+  .stat-hook-divider { display: none; }
+  .stat-block { padding: 40px 24px; }
+  .stat-num { font-size: 56px; }
+  .why-grid { grid-template-columns: 1fr; }
+  .team-card { flex-direction: column; }
+  .case-metrics { grid-template-columns: repeat(3, 1fr); }
+  footer { flex-direction: column; text-align: center; }
+  .strip-inner { gap: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="blob"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Growth<span>Loop</span></div>
+  <a href="#contacto" class="nav-cta">Hablemos →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">HubSpot · Implementación · Coaching Comercial · LATAM</div>
+    <h1>La rueda que<br><em>no para</em><br>de girar.</h1>
+    <p class="hero-sub">
+      HubSpot solo no vende. <strong>Lo implementamos, lo adoptamos con tu equipo y lo convertimos en motor real de crecimiento.</strong> Venimos de las ventas — y lo construimos para que tu equipo lo use de verdad.
+    </p>
+    <div class="hero-actions">
+      <a href="#contacto" class="btn-primary">Quiero arrancar</a>
+      <a href="#que-es" class="btn-ghost">Ver cómo funciona ↓</a>
+    </div>
+  </div>
+  <div class="hero-line"></div>
+</section>
+
+<!-- STAT HOOK -->
+<div class="stat-hook">
+  <div class="stat-hook-inner">
+    <div class="stat-block danger reveal">
+      <span class="stat-num">65%</span>
+      <div class="stat-title">de los CRM fallan en la adopción</div>
+      <p class="stat-desc">Estudios de Gartner y Forrester coinciden: la mayoría de las implementaciones de CRM no llegan a usarse correctamente. El equipo los evita, los datos quedan sucios y el dinero invertido se pierde.</p>
+      <p class="stat-source">Fuente: Gartner CRM Adoption Research · Forrester B2B Sales Technology Survey</p>
+    </div>
+    <div class="stat-hook-divider"></div>
+    <div class="stat-block reveal">
+      <span class="stat-num good">100%</span>
+      <div class="stat-title">de adopción garantizada con nuestro formato</div>
+      <p class="stat-desc">No implementamos y desaparecemos. Acompañamos al equipo hasta que HubSpot sea parte del proceso de venta real — con coaching mensual, análisis de métricas y ajuste continuo.</p>
+      <p class="stat-source">Metodología GrowthLoop · Validada en PyMEs B2B y B2C de Argentina y LATAM</p>
+    </div>
+  </div>
+</div>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-inner">
+    <div class="strip-item"><span class="dot"></span>HubSpot Solutions Partner</div>
+    <div class="strip-item"><span class="dot"></span>PyMEs · Equipos comerciales</div>
+    <div class="strip-item"><span class="dot"></span>+40 años de experiencia comercial</div>
+    <div class="strip-item"><span class="dot"></span>Coaching mensual incluido</div>
+    <div class="strip-item"><span class="dot"></span>SPIN · SPICED · MEDDIC · BANT</div>
+  </div>
+</div>
+
+<!-- QUÉ ES -->
+<section class="what" id="que-es">
+  <div class="container">
+    <span class="label reveal">El Proyecto</span>
+    <h2 class="section-title reveal">¿Qué es GrowthLoop?</h2>
+    <p class="section-sub reveal">
+      Una consultora especializada en implementación y adopción de HubSpot para <strong>equipos comerciales de PyMEs</strong>. La diferencia con el resto: somos vendedores, líderes comerciales <em>y</em> desarrolladores. Tecnología y calle, en un solo equipo.
+    </p>
+
+    <div class="pillars">
+      <div class="pillar reveal">
+        <div class="pillar-num">01</div>
+        <div class="pillar-icon">⚙️</div>
+        <h3>Implementamos</h3>
+        <p>Configuramos HubSpot desde cero con todo el conocimiento técnico y comercial. Sin templates genéricos. El proceso de venta de cada empresa, trasladado a la herramienta.</p>
+      </div>
+      <div class="pillar reveal">
+        <div class="pillar-num">02</div>
+        <div class="pillar-icon">🔄</div>
+        <h3>Acompañamos</h3>
+        <p>Coaching mensual con los equipos: métricas, paneles, secuencias, automatizaciones y capacitación continua. Eliminamos la fricción post-implementación que hace fallar al 65% de los CRM.</p>
+      </div>
+      <div class="pillar reveal">
+        <div class="pillar-num">03</div>
+        <div class="pillar-icon">📈</div>
+        <h3>Potenciamos</h3>
+        <p>Sumamos herramientas que amplifican HubSpot: automatización avanzada, integraciones a medida y playbooks comerciales. Cuando el cliente crece, el sistema crece con él.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POR QUÉ NOSOTROS -->
+<section class="why" id="por-que">
+  <div class="container">
+    <div class="why-grid">
+      <div class="why-left">
+        <span class="label reveal">Por qué nosotros</span>
+        <h2 class="section-title reveal">El diferencial<br>es claro.</h2>
+        <p class="section-sub reveal">
+          Tenemos más de <strong>40 años de experiencia comercial acumulada en B2B y B2C</strong> — y el conocimiento técnico para construir lo que ese proceso de ventas necesita.
+        </p>
+      </div>
+
+      <div class="why-items">
+        <div class="why-item reveal">
+          <div class="why-icon">🎯</div>
+          <div>
+            <h4>Comerciales y desarrolladores en el mismo equipo</h4>
+            <p>Entendemos lo que quiere un vendedor, lo que necesita un líder comercial, y tenemos la capacidad técnica de construirlo. No elegís entre tecnología o experiencia — tenés las dos.</p>
+          </div>
+        </div>
+        <div class="why-item reveal">
+          <div class="why-icon">🔁</div>
+          <div>
+            <h4>No desaparecemos después de la implementación</h4>
+            <p>El coaching mensual es el corazón del modelo. Analizamos métricas, editamos paneles, ajustamos secuencias y capacitamos de forma continua. Estamos en el día a día comercial.</p>
+          </div>
+        </div>
+        <div class="why-item reveal">
+          <div class="why-icon">🛠️</div>
+          <div>
+            <h4>HubSpot más el stack completo</h4>
+            <p>Integramos HubSpot con las herramientas que ya usás o que necesitás. Automatización, datos, reporting avanzado. No limitamos la solución a una sola plataforma.</p>
+          </div>
+        </div>
+        <div class="why-item reveal">
+          <div class="why-icon">📊</div>
+          <div>
+            <h4>Playbooks y metodologías reales</h4>
+            <p>SPIN, SPICED, MEDDIC, BANT — no como decoración, sino implementados en los flujos de HubSpot. El equipo vende con método, no de memoria.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METODOLOGÍAS -->
+<section class="methodology" id="metodologias">
+  <div class="container">
+    <span class="label reveal">Las Metodologías</span>
+    <h2 class="section-title reveal">Frameworks que<br>generan resultados.</h2>
+    <p class="section-sub reveal">
+      No vendemos metodologías como concepto. Las <strong>trasladamos a los flujos de HubSpot</strong> para que tu equipo las use en cada interacción comercial.
+    </p>
+
+    <div class="methods-grid">
+      <div class="method-card reveal">
+        <div class="method-tag">SPIN SELLING</div>
+        <h3>Situación · Problema · Implicación · Necesidad</h3>
+        <p>El framework clásico de Rackham implementado en tus formularios de calificación y propiedades de HubSpot. Cada conversación con un lead queda documentada con el contexto correcto.</p>
+        <div class="method-bg-text">SPIN</div>
+      </div>
+      <div class="method-card reveal">
+        <div class="method-tag">SPICED</div>
+        <h3>Situation · Pain · Impact · Critical Event · Decision</h3>
+        <p>Ideal para ciclos de venta más complejos. Mapeamos los critical events y decision criteria directamente en el pipeline de HubSpot para que el equipo priorice con datos.</p>
+        <div class="method-bg-text">SPICED</div>
+      </div>
+      <div class="method-card reveal">
+        <div class="method-tag">MEDDIC</div>
+        <h3>Metrics · Economic Buyer · Decision · Champion</h3>
+        <p>Para equipos B2B con tickets altos. Configuramos propiedades y vistas en HubSpot que fuerzan la calificación completa antes de avanzar en el pipeline.</p>
+        <div class="method-bg-text">MEDDIC</div>
+      </div>
+      <div class="method-card reveal">
+        <div class="method-tag">BANT + PLAYBOOKS</div>
+        <h3>Budget · Authority · Need · Timeline</h3>
+        <p>Base de calificación rápida para equipos con alto volumen de leads. Armamos playbooks en HubSpot con guías de llamada, objeciones frecuentes y secuencias de seguimiento.</p>
+        <div class="method-bg-text">BANT</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CÓMO FUNCIONA -->
+<section class="how" id="como-funciona">
+  <div class="container">
+    <span class="label reveal" style="text-align:center; display:block;">La Estrategia</span>
+    <h2 class="section-title reveal" style="text-align:center; margin-bottom: 16px;">Starter → Adopción → Escala</h2>
+    <p class="section-sub reveal" style="text-align:center; margin: 0 auto 72px; max-width:520px;">
+      Las PyMEs no pueden pagar HubSpot Professional de entrada. <strong>No hay problema.</strong> Las llevamos de la mano desde Starter y generamos valor real antes de pedirles más.
+    </p>
+
+    <div class="flow">
+      <div class="flow-step reveal">
+        <div class="flow-num">1</div>
+        <div>
+          <h4>Setup inicial — Implementación completa</h4>
+          <p>Configuramos HubSpot desde cero: pipeline, propiedades, dashboards, integraciones y capacitación inicial del equipo con la metodología elegida.</p>
+          <span class="flow-tag">Setup completo del portal →</span>
+        </div>
+      </div>
+      <div class="flow-step reveal">
+        <div class="flow-num">2</div>
+        <div>
+          <h4>Adopción — Coaching mensual</h4>
+          <p>El equipo lo usa de verdad. Sesiones de trabajo, análisis de métricas reales, ajuste de secuencias y automatizaciones. Aquí reside el 100% de adopción garantizada.</p>
+          <span class="flow-tag">El equipo vende con método →</span>
+        </div>
+      </div>
+      <div class="flow-step reveal">
+        <div class="flow-num">3</div>
+        <div>
+          <h4>Capacitación — Training con playbooks</h4>
+          <p>Entrenamos al equipo en las metodologías implementadas: SPIN, SPICED, MEDDIC o BANT según el perfil comercial. No solo herramienta — método de venta.</p>
+          <span class="flow-tag">Equipo alineado a proceso →</span>
+        </div>
+      </div>
+      <div class="flow-step reveal">
+        <div class="flow-num">4</div>
+        <div>
+          <h4>Escala — Más features, mismo partner</h4>
+          <p>Cuando el cliente necesita más, ya está listo para escalarlo. Activamos nuevas funcionalidades, integraciones avanzadas y ajustamos el modelo de trabajo al nuevo nivel.</p>
+          <span class="flow-tag">Crecen juntos →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASOS DE ÉXITO -->
+<section class="cases" id="casos">
+  <div class="container">
+    <span class="label reveal">Resultados reales</span>
+    <h2 class="section-title reveal">PyMEs que ya<br>lo están viviendo.</h2>
+    <p class="section-sub reveal">Dos empresas. Procesos distintos. Un denominador común: <strong>HubSpot que se usa de verdad.</strong></p>
+
+    <div class="cases-grid">
+      <div class="case-card reveal">
+        <span class="case-tag">Caso de éxito · B2B</span>
+        <div class="case-company">ConstructoraPro</div>
+        <div class="case-industry">Empresa de construcción y obra · 12 vendedores</div>
+        <div class="case-metrics">
+          <div>
+            <span class="case-metric-val">+34%</span>
+            <span class="case-metric-label">Ticket promedio en 5 meses</span>
+          </div>
+          <div>
+            <span class="case-metric-val">+61%</span>
+            <span class="case-metric-label">Tasa de seguimiento efectivo</span>
+          </div>
+          <div>
+            <span class="case-metric-val">−28%</span>
+            <span class="case-metric-label">Tiempo de cierre promedio</span>
+          </div>
+        </div>
+        <p class="case-quote">
+          "Antes los vendedores usaban WhatsApp como CRM. Hoy el pipeline está limpio, los seguimientos son automáticos y tenemos <strong>visibilidad real de lo que entra y lo que se cierra</strong>."
+          <br><br>— Gerente Comercial, ConstructoraPro
+        </p>
+        <div class="case-bg">01</div>
+      </div>
+
+      <div class="case-card reveal">
+        <span class="case-tag">Caso de éxito · B2C</span>
+        <div class="case-company">VitalMed Salud</div>
+        <div class="case-industry">Clínica y servicios médicos · 8 asesores comerciales</div>
+        <div class="case-metrics">
+          <div>
+            <span class="case-metric-val">+47%</span>
+            <span class="case-metric-label">Conversión de leads a consulta</span>
+          </div>
+          <div>
+            <span class="case-metric-val">+38%</span>
+            <span class="case-metric-label">Retención de pacientes activos</span>
+          </div>
+          <div>
+            <span class="case-metric-val">×3</span>
+            <span class="case-metric-label">Velocidad de respuesta al lead</span>
+          </div>
+        </div>
+        <p class="case-quote">
+          "Implementaron HubSpot en 3 semanas y en el primer mes ya veíamos resultados. Los asesores ahora <strong>compiten por cerrar más — y los números lo muestran</strong>."
+          <br><br>— Directora de Operaciones, VitalMed
+        </p>
+        <div class="case-bg">02</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EL EQUIPO -->
+<section class="team" id="equipo">
+  <div class="container">
+    <span class="label reveal">El Equipo</span>
+    <h2 class="section-title reveal">Quiénes somos.</h2>
+    <p class="section-sub reveal">
+      Más de <strong>40 años de experiencia comercial combinada</strong> en B2B y B2C — más el conocimiento técnico para construir lo que ese proceso necesita.
+    </p>
+
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <img src="data:image/jpeg;base64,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" alt="Federico Giacomozzi" class="team-photo">
+        <div>
+          <div class="team-name">Federico Giacomozzi</div>
+          <div class="team-role">Co-Founder · Comercial & RevOps</div>
+          <p class="team-bio">Head of Sales & Revenue con más de 18 años de experiencia en equipos comerciales B2B y B2C. Especialista en Revenue Operations, HubSpot y construcción de procesos de venta escalables para PyMEs. Lideró equipos de SDR, AE y Customer Success — sabe exactamente por qué los vendedores no cargan el CRM, y cómo resolverlo.</p>
+          <div class="team-certs">
+            <span class="team-cert">HubSpot Certified</span>
+            <span class="team-cert">RevOps</span>
+            <span class="team-cert">Sales Leadership</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card reveal">
+        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAEsAIoDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDwCiigjII9q0Mworvb3xF4Pl1zT7m0sooLaFQJQ2nKysAX4K56lSoJ2tgjgnGSsniHwO+oaFIumTx2drcM13FFaxh3jIPBLcMS2DjJCjI6gUAcDRW7421DSdV8TXt/oluttZXDBxCkXlojYw21eykjcB23Y7VhUAFFFFABRRRQAUUUUAFFdL4TPg2BkuPEx1S4ZZObW2jHllMryW3AnIMnAxgheeTR4R8Q6RomuPcalpNvfWUqbD5kKyPCQOqK3HJ4PfHccggHNEheSQPrQCD0IP0r0T4f+MPC2n65r99rmmWtmL63C2IisxPHaPvBICEHGVGMgeuAM4ql498ReHtZW6GmRRSSyXrTRSxWQtQkRH3do7e360AcRRRRQAUUVq6BPpkEtwdXj86zMYDQoMTSHPHlt/AR1JPGMjByMAGVRVvVnjk1K4eF7d4i2Ua3jMabccAKeRgYGDk5B5PU1KACiiigAooooAKKKKACiiigAooooAKKKKACiiigDD/tu69Iv++aP7buvSL/AL5rPoqLl2ND+27r0i/75o/tu69Iv++az6KLhY0P7buvSL/vmj+27r0i/wC+az6KLhY0P7buvSL/AL5o/tu69Iv++az6KLhY0P7buvSL/vmj+27r0i/75rPoouFjQ/tu69Iv++aP7buvSL/vms+ii4WND+27r0i/75o/tu69Iv8Avms+ii4WND+27r0i/wC+aP7buvSL/vms+ii4WND+27r0i/75o/tu69Iv++az6KLhYKKKKQwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKu6Roupa/fx6fpNhdX93KcJBbRGR2/AUAUqK958I/se+ONcjSfXLmx8PwsAdkp8+f/AL4Tgfiwr0rTv2M/CVjF5mp63rV6yjLFDFbx/qGI/Ok5WGo3Pjyivsr/AIZp+FW9YEmZ5W+6p1hdzfQCquqfsgeFrhN1lJrdt6GO4jlX8ivP51k66W6f3GyoN7NfefH9Fe8eKP2UNb03e2jaxb3mORDeRG3c+wPKk/lXkHiTwdr/AIRufs+uaXc2Tk4VpFyj/wC6w+VvwNEK9ObtF6iqYepBXktDGooorYxCiiigAooooAKKKKACiivoj9mr9nxfGEkXjDxVbE6JE+bO0kHF84P3m/6Zgjp/ER6A5AML4K/s06z8SFh1rWnl0jw6x3LJt/f3Y/6Zg9F/2zx6A19j+DPh/wCGvh/po0/w5pNvYx4HmSKMyzH1dz8zH6n6VvxxpEixxqqIoCqqjAAHQCqusalFo2k3mpT/AOqtIHnf6KpP9KAOI+LXxdsPhvYrBCsV3rNwuYbZmwsa8/vHx/DkcDqfzNfJHjD4keJ/GlyTqmraleKrFhbplYkPsi8V6D4T8IyfFa+1DxZ4ku5ZRNckrGpID8evZRnaAPSu/t/B2m6LF5FhYQQx9SFXr7k1x1sUoOyVztoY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" alt="Joel Bracho" class="team-photo">
+        <div>
+          <div class="team-name">Joel Bracho</div>
+          <div class="team-role">Co-Founder · Tecnología & Implementación</div>
+          <p class="team-bio">Especialista en implementación técnica de HubSpot, automatización y stack comercial. Combina sólida experiencia en desarrollo e integraciones con background comercial real en B2B. El responsable de que lo que se diseña estratégicamente, funcione impecable en producción.</p>
+          <div class="team-certs">
+            <span class="team-cert">HubSpot Certified</span>
+            <span class="team-cert">Automation</span>
+            <span class="team-cert">Dev & Integraciones</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRECIOS -->
+<section class="pricing" id="precios">
+  <div class="container">
+    <span class="label reveal">El Modelo</span>
+    <h2 class="section-title reveal">Simple, claro<br>y escalable.</h2>
+    <p class="section-sub reveal">Tres servicios que se potencian entre sí. Entrás por implementación y el coaching hace que todo lo demás funcione.</p>
+
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <div class="price-label">Servicio de entrada</div>
+        <div class="price-amount">$500<span>–800</span></div>
+        <div class="price-sub">Pago único · USD</div>
+        <div class="price-name">Implementación Inicial</div>
+        <ul class="price-features">
+          <li>Setup completo del portal HubSpot</li>
+          <li>Pipeline y etapas de venta a medida</li>
+          <li>Propiedades y calificación de leads</li>
+          <li>Dashboard de métricas comerciales</li>
+          <li>Capacitación inicial al equipo</li>
+          <li>Integración con herramientas existentes</li>
+        </ul>
+      </div>
+
+      <div class="price-card featured reveal">
+        <div class="price-badge">Core del modelo</div>
+        <div class="price-label">Recurrente · Mensual</div>
+        <div class="price-amount">$200<span>–500</span></div>
+        <div class="price-sub">Por mes · USD · según tamaño del equipo</div>
+        <div class="price-name">Coaching Comercial</div>
+        <ul class="price-features">
+          <li>Hasta 5 vendedores: USD 200/mes</li>
+          <li>Más de 5 vendedores: USD 500/mes</li>
+          <li>Sesiones de trabajo semanales</li>
+          <li>Análisis de métricas y pipeline real</li>
+          <li>Edición de paneles e informes</li>
+          <li>Secuencias y automatización de mails</li>
+          <li>Adopción y capacitación continua</li>
+        </ul>
+      </div>
+
+      <div class="price-card reveal">
+        <div class="price-label">Add-on · Formación</div>
+        <div class="price-amount">$300<span>+</span></div>
+        <div class="price-sub">Por sesión o programa · USD</div>
+        <div class="price-name">Training Comercial</div>
+        <ul class="price-features">
+          <li>Playbooks con metodología SPIN / SPICED</li>
+          <li>Capacitación en MEDDIC o BANT</li>
+          <li>Guías de llamada y manejo de objeciones</li>
+          <li>Secuencias de seguimiento en HubSpot</li>
+          <li>Onboarding de nuevos vendedores</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="scale-note reveal">
+      💡 <strong>Cuando tu empresa escala, vos ganás más, no pagás más.</strong> A medida que crecés y necesitás más funcionalidades de HubSpot, ajustamos el plan de trabajo y podemos reducir el costo mensual de coaching según el nivel de autonomía que ganó tu equipo. El objetivo siempre es que crezcas — no que dependas de nosotros para siempre.
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contacto">
+  <div class="container" style="position:relative; z-index:1;">
+    <span class="label reveal" style="display:block; text-align:center;">El Arranque</span>
+    <h2 class="reveal">¿Listo para que<br><em>la rueda gire</em>?</h2>
+    <p class="reveal">Los primeros 2–3 clientes arrancan con fee de lanzamiento. El objetivo es el caso de éxito — y que tu equipo venda más.</p>
+    <a href="mailto:hola@growthloop.com.ar" class="btn-primary reveal" style="font-size:18px; padding:20px 44px;">
+      Escribinos →
+    </a>
+    <p class="cta-disclaimer reveal">Respondemos en menos de 24 hs · Sin compromiso · 100% en español</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">Growth<span>Loop</span></div>
+      <p>HubSpot · Implementación · Coaching Comercial · LATAM · 2026</p>
+      <p>Documento confidencial · GrowthLoop</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, i * 60);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
